@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>厂家运营后台 · 跨境物流</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo">运</span>
+      <div>
+        <strong>厂家运营后台</strong>
+        <span class="sub">Logistics Ops Console</span>
+      </div>
+    </div>
+    <nav id="nav">
+      <button class="nav-item active" data-tab="overview">概览</button>
+      <button class="nav-item" data-tab="orders">订单查询</button>
+      <button class="nav-item" data-tab="policies">政策管理</button>
+      <button class="nav-item" data-tab="rag">检索对比</button>
+      <button class="nav-item" data-tab="agent">运营 Agent</button>
+      <button class="nav-item" data-tab="logs">调用日志</button>
+      <button class="nav-item" data-tab="tests">测试结果</button>
+    </nav>
+    <div class="foot">
+      <span id="sysStatus" class="muted">连接中…</span>
+      <button id="resetBtn" class="ghost">重置演示数据</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 概览 -->
+    <section class="pane active" id="pane-overview">
+      <h2>运营概览</h2>
+      <div class="cards" id="statCards"></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>按状态分布</h3>
+          <ul class="kv" id="byStatus"></ul>
+        </div>
+        <div class="card">
+          <h3>按目的国家</h3>
+          <ul class="kv" id="byCountry"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>数据库行数</h3>
+        <ul class="kv" id="dbRows"></ul>
+      </div>
+    </section>
+
+    <!-- 订单 -->
+    <section class="pane" id="pane-orders">
+      <h2>订单查询</h2>
+      <div class="filters">
+        <input id="fCustomer" placeholder="客户姓名，如 张三">
+        <select id="fCountry"><option value="">全部国家</option></select>
+        <select id="fRegion"><option value="">全部区域</option></select>
+        <select id="fStatus"><option value="">全部状态</option></select>
+        <input id="fOrderNo" placeholder="订单号">
+        <button id="searchBtn">查询</button>
+      </div>
+      <div class="table-wrap">
+        <table id="orderTable">
+          <thead>
+            <tr><th>订单号</th><th>客户</th><th>目的国/城市</th><th>货物</th><th>数量</th><th>状态</th><th>运单号</th><th>创建时间</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted" id="orderSummary"></p>
+      </div>
+    </section>
+
+    <!-- 政策 -->
+    <section class="pane" id="pane-policies">
+      <h2>政策管理 <span class="muted" id="chunkInfo"></span></h2>
+      <div class="split">
+        <div class="policy-list card" id="policyList"></div>
+        <div class="card editor">
+          <div class="row">
+            <input id="pDocKey" placeholder="doc_key（留空则新建，例如 policy-sla）">
+            <input id="pTitle" placeholder="政策标题">
+          </div>
+          <textarea id="pContent" rows="16" placeholder="粘贴政策全文（Markdown）。保存后会重建 RAG 索引。"></textarea>
+          <div class="row right">
+            <span class="muted" id="saveHint"></span>
+            <button id="savePolicy">保存并重建索引</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 检索对比 -->
+    <section class="pane" id="pane-rag">
+      <h2>RAG 检索对比 <span class="muted" id="ragInfo"></span></h2>
+      <p class="muted">同一条问题分别走 BM25（词法）与向量（语义）两路召回，再用 RRF 按名次融合。看清"为什么需要两路"。</p>
+      <div class="filters">
+        <input id="ragQuery" placeholder="例如：那种带电池的小方块能寄吗" style="flex:1">
+        <button id="ragBtn">对比检索</button>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <h3>① BM25 词法召回</h3>
+          <p class="muted" id="ragBm25Gate"></p>
+          <ol class="rag-list" id="ragBm25"></ol>
+        </div>
+        <div class="card">
+          <h3>② 向量语义召回</h3>
+          <p class="muted" id="ragVecGate"></p>
+          <ol class="rag-list" id="ragVec"></ol>
+        </div>
+        <div class="card">
+          <h3>③ RRF 融合（最终给模型）</h3>
+          <p class="muted" id="ragHybGate"></p>
+          <ol class="rag-list" id="ragHyb"></ol>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Embedding 提供方</h3>
+        <ul class="kv" id="ragEmbed"></ul>
+      </div>
+    </section>
+
+    <!-- Agent -->
+    <section class="pane" id="pane-agent">
+      <h2>运营 Agent</h2>
+      <p class="muted">用自然语言下达运营指令：批量改状态、条件查询、统计、替换政策。</p>
+      <div class="agent-box">
+        <div class="messages" id="adminMessages"></div>
+        <div class="suggest" id="adminSuggest"></div>
+        <form class="composer" id="adminForm">
+          <input id="adminInput" placeholder="例如：把张三所有发到欧洲的货全部停了" autocomplete="off">
+          <button type="submit">执行</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 日志 -->
+    <section class="pane" id="pane-logs">
+      <h2>Agent 调用日志</h2>
+      <div class="table-wrap">
+        <table id="logTable">
+          <thead><tr><th>时间</th><th>端</th><th>用户输入</th><th>意图</th><th>工具</th><th>耗时</th><th>结果</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 测试 -->
+    <section class="pane" id="pane-tests">
+      <h2>测试样本 <span class="muted" id="testInfo"></span></h2>
+      <p class="muted">样本来自数据库表 nl_test_samples，端到端脚本跑完后会把结果回写到这里。</p>
+      <div class="table-wrap">
+        <table id="testTable">
+          <thead><tr><th>#</th><th>端</th><th>输入</th><th>期望工具</th><th>结果</th><th>最后一次回复</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

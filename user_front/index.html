@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>跨境物流助手 · 用户端</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">跨</span>
+      <div>
+        <h1>跨境物流助手</h1>
+        <p class="sub">下单 / 查轨迹 / 问政策，一句话搞定</p>
+      </div>
+    </div>
+    <div class="who">
+      <span class="badge" id="userName">欧德阳</span>
+      <span class="dot" id="sysStatus">连接中…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="chat-panel">
+      <div class="messages" id="messages">
+        <div class="msg bot">
+          <div class="bubble">
+            <p>你好，我是跨境物流智能助手。</p>
+            <p class="tip">可以帮我下单、查订单轨迹、解释物流政策。左侧点订单也能直接查。</p>
+          </div>
+        </div>
+      </div>
+      <div class="suggest" id="suggest"></div>
+      <form class="composer" id="chatForm">
+        <input id="input" placeholder="例如：帮我寄 2 个手机壳到德国柏林" autocomplete="off">
+        <button type="submit">发送</button>
+      </form>
+    </section>
+
+    <aside class="orders-panel">
+      <div class="panel-head">
+        <h2>我的订单</h2>
+        <span class="muted" id="orderCount"></span>
+      </div>
+      <div class="order-list" id="orders"></div>
+    </aside>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

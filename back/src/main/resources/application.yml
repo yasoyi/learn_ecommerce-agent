@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: logistics-agent
+  # 本机私有配置（真实 API Key 放这里），文件不存在也不报错；
+  # 同目录下 application-local.yml 的优先级高于本文件，环境变量优先级最高。
+  config:
+    import: optional:file:./application-local.yml
+  datasource:
+    url: jdbc:sqlite:./logistics.db
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 4
+      pool-name: sqlite-pool
+  sql:
+    init:
+      mode: never
+  mvc:
+    throw-not-found: false
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+app:
+  current-user: 欧德阳
+  admin-dir: ../front
+  user-dir: ../user_front
+  llm:
+    base-url: https://api.deepseek.com/v1
+    model: deepseek-chat
+    # 真实 key 放 application-local.yml 或环境变量 LLM_API_KEY，这里只留占位
+    api-key: ${LLM_API_KEY:}
+  mcp:
+    enabled: true
+    python: python
+    script: ./mcp/waybill_mcp_server.py
+    db: ./logistics.db
+  # 检索策略：bm25（纯词法）/ vector（纯向量）/ hybrid（双路 + RRF，默认）
+  rag:
+    mode: hybrid
+    rrf-k: 60
+    recall-n: 50
+    # 真 embedding（百炼 text-embedding-v4）实测：相关 0.49~0.83，无关 ≤0.363 → 取 0.50
+    min-similarity: 0.50
+    # hash 向量与真 embedding 的余弦分布不同（hash 集中在 0.1~0.4，语义向量 0.4~0.8），单独给一个门槛
+    hash-min-similarity: 0.22
+  # 向量化：hash = 离线特征哈希（0 成本、确定性，但仍是词法余弦，只验证链路）
+  #         openai = OpenAI 兼容 /embeddings（百炼、方舟都是这个形状；真 key 放 application-local.yml）
+  embeddings:
+    provider: hash
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    model: text-embedding-v4
+    api-key: ${EMBEDDING_API_KEY:}
+    hash-dim: 512
+
+logging:
+  level:
+    root: WARN
+    com.demo.logistics: INFO
+    org.springframework: WARN
