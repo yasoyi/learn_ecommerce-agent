@@ -1,0 +1,43 @@
+# ---- 本机私有配置（含 API Key，绝不提交） ----
+application-local.yml
+back/application-local.yml
+*.local.yml
+.env
+.env.*
+
+# ---- 构建产物 ----
+target/
+back/target/
+*.class
+*.jar
+!back/target/.gitkeep
+
+# ---- 运行时数据（由 schema.sql + seed.sql 自动重建，不需要进仓库） ----
+*.db
+*.db-wal
+*.db-shm
+back/logistics.db
+back/logistics.db-wal
+back/logistics.db-shm
+
+# ---- 日志与临时文件 ----
+*.log
+back/tests/server.log
+back/tests/server.err
+logs/
+
+# ---- IDE / 系统 ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- 前端 ----
+node_modules/
