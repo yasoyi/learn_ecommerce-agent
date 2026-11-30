@@ -52,7 +52,12 @@ ai agent test/
 
 **第一步：配置密钥（不要写进 yml）**
 
-在 `back/` 目录下新建 `application-local.yml`（已在 `.gitignore` 里排除）：
+```bash
+cd "ai agent test/back"
+cp application-local.example.yml application-local.yml   # Windows: copy application-local.example.yml application-local.yml
+```
+
+然后编辑 `application-local.yml`（已在 `.gitignore` 里排除）：
 
 ```yaml
 app:
